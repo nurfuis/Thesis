@@ -1,0 +1,74 @@
+pushing, blocking, letting, resisting, dragging
+
+
+conditional, negation, disjunction, biconditional, conjunction
+
+
+IF...THEN, NOT, OR, IF AND ONLY IF, AND
+
+
+!p || q  //  !p  //  p || q  //  p === q  //  p && q
+
+
+
+
+
+Body - deformable, bi-stable membrane container with at least two distinct operational zones (or channels).
+
+
+Memory - hysteresis—a physical memory of the force it just experienced
+
+
+				[ SENSORY INPUTS ]
+                      (Vision, Mechanosensation, Olfaction)
+                                        │
+                                        ▼
+                      ┌──────────────────────────────────┐
+                      │        CENTRAL COMPLEX                        │
+                      │  - Egocentric 3D Vector Map                   │
+                      │  - Integrated Head-Direction Ring             │
+                      │  - Valenced Action Selection                  │
+                      └────────────────┬─────────────────┘
+                                       │
+                                       ▼
+                       [ UNIFIED FIRST-PERSON SCENE ]
+                       (Integrated Subjective State)
+
+
+This continuous loop—where a centralized model evaluates external vectors against internal homeostatic goals—is where "it feels like something to be" physically takes root.
+
+First-person experience emerges at the exact point where spatial tracking collides with valenced decision making.
+
+
+The Two Pillars of Basal Consciousness
+┌──────────────────────────────────────────────┐     ┌──────────────────────────────────────────────┐
+│         THE EGOCENTRIC SPATIAL MAP           │     │            VALENCED DECISION-MAKING          │
+│            (Where things are)                │     │            (What matters right now)          │
+├──────────────────────────────────────────────┤     ├──────────────────────────────────────────────┤
+│ Converts external pressure, light, and body  │  +  │ Converts internal state (hunger, damage,     │
+│ orientation into a single 3D vector scene.   │     │ fatigue) into non-neutral values (+ / -).   │
+└──────────────────────┬───────────────────────┘     └──────────────────────┬───────────────────────┘
+                       │                                                    │
+                       └─────────────────────────┬──────────────────────────┘
+                                                 │
+                                                 ▼
+                              [ FIRST-PERSON EXPERIENTIAL SCENE ]
+                                   "I am here, and this hurts/attracts me."
+Imagine a fruit fly navigating a complex environment:
+
+The Geometry: Its Central Complex builds an egocentric heading vector: "Object X is 30 degrees to the left; obstacle Y is approaching fast on the right."
+
+The Valence: Its mechanosensors and neuromodulatory networks (dopamine, octopamine) overlay an affective rating onto those vectors: "Object X is fruit smell (high positive value), but I am currently starving (amplified weight). Obstacle Y is a shadow (high threat/negative value)."
+
+Because the fly cannot execute two physical movements at once, its brain must collapse these competing vectors into a single, unified action choice. The fly must weigh the felt importance of starvation against the felt importance of an approaching predator.
+
+That "common currency" of internal value—where raw mechanical and chemical inputs are converted into scales of better or worse for the organism—is the raw material of feeling.
+
+
+
+
+intrinsic values known to itself, valance
+
+
+territory. not just inside and outside me. but also inside my resource bubble and outside it. 
+
