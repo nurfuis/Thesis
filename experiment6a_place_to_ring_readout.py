@@ -147,7 +147,7 @@ class RingPlaceCX:
                     u2 = u * u
                     u4 = u2 * u2
                     u8 = u4 * u4
-                    kap = u8 * u8  # ((1 + cos)/2)^16: narrow ~20 deg tuning, smooth across sectors
+                    kap = u8 * u8  # ((1 + cos)/2)^16: ~20 deg half-width (Nyquist-matched to 22.5 deg ring & 0.9 grid)
                     ang_raw[i] += pk * kap
                     ang_rad[i] += pr_k * kap
                 idx += 1
@@ -331,9 +331,17 @@ def run_6a_symmetric_silent_fork(agent, arena_mode, seed, t_max=22.0, dt=0.035):
     elif arena_mode == "6A2_narrow_phantom":
         cache_a = (4.0, +1.25)
         cache_b = (4.0, -1.25)
-        sigma_nc = 0.48
-        cap_rad = 0.72
-        e0 = 0.30  # Realistic post-offload Trip-2 departure energy (~15s starvation horizon)
+        sigma_nc = 0.38
+        cap_rad = 0.68
+        e0 = 0.25  # Hungry Trip-2 departure (~13s survival horizon vs ~5.7s direct travel time)
+    elif arena_mode == "6A3_subcritical_hazard":
+        # Sub-critical fork (0.75 * Y^2 = 2.57 -> y=0 stays attracting for centroid all the way to x = 3.43,
+        # driving centroid readout head-first into the centerline hazard cup at x = 2.45!)
+        cache_a = (5.2, +1.85)
+        cache_b = (5.2, -1.85)
+        sigma_nc = 0.65
+        cap_rad = 0.85
+        e0 = 0.44
     else:
         raise ValueError(arena_mode)
 
@@ -344,12 +352,18 @@ def run_6a_symmetric_silent_fork(agent, arena_mode, seed, t_max=22.0, dt=0.035):
     ax, ay = cache_a
     bx_c, by_c = cache_b
 
+    haz_x = 2.25 if arena_mode == "6A1_wide_hazard" else 2.45
+
     def center_hazard(x, y):
-        if arena_mode != "6A1_wide_hazard":
+        if arena_mode not in ("6A1_wide_hazard", "6A3_subcritical_hazard"):
             return 0.0
-        # Arena-1-style localized lethal hazard core on the y = 0 centerline (clear of +-32.3 deg spokes!)
-        d2 = (x - 2.45) ** 2 + y ** 2
-        return 4.20 * math.exp(-d2 / (0.56 ** 2))
+        # Compact lethal toxin cup centered on y = 0 (strictly inside |y| < 0.70, clear of diagonal rays!)
+        pts = [(haz_x - 0.30, -0.34), (haz_x, 0.0), (haz_x - 0.30, +0.34)]
+        prod_clear = 1.0
+        for hx_p, hy_p in pts:
+            d2 = (x - hx_p) ** 2 + (y - hy_p) ** 2
+            prod_clear *= (1.0 - 0.96 * math.exp(-d2 / (0.40 ** 2)))
+        return 4.60 * (1.0 - prod_clear)
 
     def world_ode(st, t):
         bx, by, vx, vy, th, om, en, _dm = st[0:8]
@@ -433,7 +447,7 @@ def run_6a_symmetric_silent_fork(agent, arena_mode, seed, t_max=22.0, dt=0.035):
             alive = False
             break
 
-        min_haz_dist = min(min_haz_dist, math.hypot(bx - 2.45, by))
+        min_haz_dist = min(min_haz_dist, math.hypot(bx - haz_x, by))
         if abs(bx - ax) <= 0.85 and abs(by) <= 0.48:
             midpoint_dwell_steps += 1
 
@@ -496,6 +510,24 @@ def main():
         ts = [r["time"] for r in res if r["reached"]]
         t_str = f"{sum(ts)/len(ts):6.2f}s" if ts else "   --  "
         print(f"  {ag.name:<28} | {surv:6.1f}%  | {hit:7.1f}%  | {f'{na}/{nb}':>10} | {mdw:6.2f} s | {ee:6.3f} | {t_str:>8}")
+    print()
+
+    # 2b. Arena 6A-3: Sub-Critical Symmetric Fork (5.2, +-1.85) + Center Hazard Cup at (2.45, 0)
+    print("=== Arena 6A-3: Sub-Critical Fork (5.2, +-1.85; d_crit=2.57 -> x_pitch=3.43) + Hazard (2.45, 0) ===")
+    print(f"  {'Agent':<28} | {'Survive':>8} | {'CacheHit%':>9} | {'Split(+/-)':>10} | {'Mean Dmg':>8} | {'MinHazD':>7} | {'End E':>6} | {'HitTime':>8}")
+    print("  " + "-" * 102)
+    for ag in agents_6a:
+        res = [run_6a_symmetric_silent_fork(ag, "6A3_subcritical_hazard", s) for s in range(n_seeds)]
+        surv = 100.0 * sum(1 for r in res if r["alive"]) / n_seeds
+        hit = 100.0 * sum(1 for r in res if r["reached"]) / n_seeds
+        na = sum(1 for r in res if r["reached"] and r["branch"] == "A(+Y)")
+        nb = sum(1 for r in res if r["reached"] and r["branch"] == "B(-Y)")
+        dmg = sum(r["damage"] for r in res) / n_seeds
+        mhd = sum(r["min_haz_d"] for r in res) / n_seeds
+        ee = sum(r["energy"] for r in res) / n_seeds
+        ts = [r["time"] for r in res if r["reached"]]
+        t_str = f"{sum(ts)/len(ts):6.2f}s" if ts else "   --  "
+        print(f"  {ag.name:<28} | {surv:6.1f}%  | {hit:7.1f}%  | {f'{na}/{nb}':>10} | {dmg:8.3f} | {mhd:7.2f} | {ee:6.3f} | {t_str:>8}")
     print()
 
     # 3. Full Zero-Edit Regression Suite on Same Locked Parameters (5B-1, 5B-A, 5B-B, 5B-C)
